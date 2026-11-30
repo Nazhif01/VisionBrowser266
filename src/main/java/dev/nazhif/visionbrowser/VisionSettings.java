@@ -18,6 +18,16 @@ final class VisionSettings {
     // ---- the browser: a real Chromium-family browser (Brave, Chrome, Edge...) controlled through the DevTools protocol
     static volatile int remoteBrowser = 0;              // index into RemoteBrowser.NAMES
     static volatile String remotePath = "";             // used when remoteBrowser = Custom path
+    // ---- music source: 0 = YouTube Music tab in the browser, 1 = Sonora desktop app controlled remotely (window stream + input)
+    static volatile int musicSource = 0;
+    static volatile String sonoraPath = "";              // optional full path of Sonora.exe (auto-detected when empty)
+    static volatile int sonoraFps = 20;
+    static volatile int sonoraQuality = 70;
+    static volatile int sonoraMaxWidth = 1280;
+    // ---- per-word lyric animation (3D text style)
+    static volatile boolean lyricsWordSync = true;       // spread the words over the length of the line instead of a fixed speed
+    static volatile int lyricsWordAnim = 2;              // index into LyricAnim.IN
+    static volatile float lyricsWordEmphasis = 0.6f;     // size boost of the word being sung
     static volatile boolean remoteResetTabs = true;     // close old tabs when the session starts and close the browser when the game exits
     static volatile int remoteMaxTabs = 5;              // oldest tabs beyond this are closed automatically
     static volatile int remoteQuality = 70;             // JPEG quality of the stream
@@ -119,6 +129,14 @@ final class VisionSettings {
         remoteBrowser = i(o, "remoteBrowser", remoteBrowser, 0, 6);
         remoteQuality = i(o, "remoteQuality", remoteQuality, 30, 100);
         remoteResetTabs = b(o, "remoteResetTabs", remoteResetTabs);
+        musicSource = i(o, "musicSource", musicSource, 0, 1);
+        if (o.has("sonoraPath")) sonoraPath = o.get("sonoraPath").getAsString();
+        sonoraFps = i(o, "sonoraFps", sonoraFps, 5, 30);
+        sonoraQuality = i(o, "sonoraQuality", sonoraQuality, 30, 95);
+        sonoraMaxWidth = i(o, "sonoraMaxWidth", sonoraMaxWidth, 640, 1920);
+        lyricsWordSync = b(o, "lyricsWordSync", lyricsWordSync);
+        lyricsWordAnim = i(o, "lyricsWordAnim", lyricsWordAnim, 0, 8);
+        lyricsWordEmphasis = f(o, "lyricsWordEmphasis", lyricsWordEmphasis, 0f, 1f);
         remoteMaxTabs = i(o, "remoteMaxTabs", remoteMaxTabs, 2, 12);
         if (o.has("remotePath")) remotePath = o.get("remotePath").getAsString();
         if (o.has("systemMediaApp")) systemMediaApp = o.get("systemMediaApp").getAsString();
@@ -241,6 +259,14 @@ final class VisionSettings {
         o.addProperty("lyricsViewSpread", lyricsViewSpread);
         o.addProperty("configVersion", 2);
         o.addProperty("remoteResetTabs", remoteResetTabs);
+        o.addProperty("musicSource", musicSource);
+        o.addProperty("sonoraPath", sonoraPath);
+        o.addProperty("sonoraFps", sonoraFps);
+        o.addProperty("sonoraQuality", sonoraQuality);
+        o.addProperty("sonoraMaxWidth", sonoraMaxWidth);
+        o.addProperty("lyricsWordSync", lyricsWordSync);
+        o.addProperty("lyricsWordAnim", lyricsWordAnim);
+        o.addProperty("lyricsWordEmphasis", lyricsWordEmphasis);
         o.addProperty("remoteMaxTabs", remoteMaxTabs);
         o.addProperty("lyricsScreenMargin", lyricsScreenMargin);
         o.addProperty("lyricsViewSmoothing", lyricsViewSmoothing);

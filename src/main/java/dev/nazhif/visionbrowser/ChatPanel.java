@@ -97,6 +97,9 @@ final class ChatPanel {
                 new Page("Main", List.of(
                         new Header("Mode and floating window"),
                         tg("Music mode (no browser)", () -> VisionSettings.musicMode, v -> VisionSettings.musicMode = v, null),
+                        cyc("Music source", new String[]{"YouTube Music (browser)", "Sonora app (remote)"}, () -> VisionSettings.musicSource, v -> VisionSettings.musicSource = v, null),
+                        sl("Sonora stream FPS", 5f, 30f, () -> (float) VisionSettings.sonoraFps, v -> VisionSettings.sonoraFps = Math.round(v), v -> Math.round(v) + " fps", null),
+                        sl("Sonora quality", 30f, 95f, () -> (float) VisionSettings.sonoraQuality, v -> VisionSettings.sonoraQuality = Math.round(v), v -> Math.round(v) + "%", null),
                         tg("System media (Sonora, Spotify)", () -> VisionSettings.systemMedia, v -> VisionSettings.systemMedia = v, SystemMedia::ensureState),
                         cyc("Browser to control", RemoteBrowser.NAMES, () -> VisionSettings.remoteBrowser, v -> VisionSettings.remoteBrowser = v, null),
                         new Action("Launch browser", RemoteBrowser::launch),
@@ -169,7 +172,11 @@ final class ChatPanel {
                         cyc("Exit animation", LyricAnim.OUT, () -> VisionSettings.lyricsAnimOut, v -> VisionSettings.lyricsAnimOut = v, null),
                         sl("Animation speed", 0.3f, 3f, () -> VisionSettings.lyricsAnimSpeed, v -> VisionSettings.lyricsAnimSpeed = v, ChatPanel::times, null),
                         sl("Floating bob", 0f, 1f, () -> VisionSettings.lyricsBob, v -> VisionSettings.lyricsBob = v, ChatPanel::pct, null),
-                        sl("Beat pulse", 0f, 1f, () -> VisionSettings.lyricsPulse, v -> VisionSettings.lyricsPulse = v, ChatPanel::pct, null))),
+                        sl("Beat pulse", 0f, 1f, () -> VisionSettings.lyricsPulse, v -> VisionSettings.lyricsPulse = v, ChatPanel::pct, null),
+                        new Header("Word by word (3D text)"),
+                        tg("Animate each word", () -> VisionSettings.lyricsWordSync, v -> VisionSettings.lyricsWordSync = v, null),
+                        cyc("Word animation", LyricAnim.IN, () -> VisionSettings.lyricsWordAnim, v -> VisionSettings.lyricsWordAnim = v, null),
+                        sl("Sung word emphasis", 0f, 1f, () -> VisionSettings.lyricsWordEmphasis, v -> VisionSettings.lyricsWordEmphasis = v, ChatPanel::pct, null))),
                 new Page("World", List.of(
                         new Header("Classic world placement"),
                         sl("Text distance", 6f, 40f, () -> VisionSettings.lyricsDistance, v -> VisionSettings.lyricsDistance = v, ChatPanel::blocks, LYR),

@@ -137,6 +137,10 @@ final class NameTagLyrics3D {
             double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
             if (dist > 140) return;
             String color = exiting && pose.alpha() < 0.6f ? "\u00a77" : prefix;
+            if (VisionSettings.lyricsWordSync && VisionSettings.lyricsReveal) {
+                renderWords(collector, submit, ps, crs, age, scale, dx, dy, dz, color, crx, crz, cux, cuy, cuz);
+                return;
+            }
             int used = 0;
             for (int i = 0; i < lines.size(); i++) {
                 String line = lines.get(i);
@@ -151,6 +155,49 @@ final class NameTagLyrics3D {
                 Vec3 p = new Vec3(dx / scale, (dy + lineDrop) / scale, dz / scale);
                 submit.invoke(collector, ps, p, 0, Component.literal(color + partial), true, FULL_BRIGHT, crs);
                 ps.popPose();
+            }
+        }
+
+        /** every word is its own name tag with its own entrance animation, timed across the line */
+        private void renderWords(Object collector, Method submit, PoseStack ps, CameraRenderState crs, long age, float scale,
+                                 double dx, double dy, double dz, String color,
+                                 double crx, double crz, double cux, double cuy, double cuz) throws Exception {
+            net.minecraft.client.gui.Font font = Minecraft.getInstance().font;
+            double spaceW = font.width(" ") + 1;
+            int totalChars = 0;
+            for (String l : lines) totalChars += l.length() + 1;
+            totalChars = Math.max(1, totalChars);
+            double span = Math.max(300, durationMs * 0.8);
+            double animMs = LyricAnim.inMs();
+            int before = 0;
+            for (int i = 0; i < lines.size(); i++) {
+                String[] words = lines.get(i).trim().split("\\s+");
+                double[] w = new double[words.length];
+                double lineW = 0;
+                for (int k = 0; k < words.length; k++) { w[k] = font.width(words[k]) + words[k].length(); lineW += w[k] + (k > 0 ? spaceW : 0); }
+                double cursor = 0;
+                for (int k = 0; k < words.length; k++) {
+                    double startMs = exiting ? -1e9 : span * before / totalChars;
+                    before += words[k].length() + 1;
+                    double since = age - startMs;
+                    double cx = cursor + w[k] / 2 - lineW / 2;
+                    cursor += w[k] + spaceW;
+                    if (since < 0) continue;
+                    float t = exiting ? 1f : (float) Math.min(1.0, since / animMs);
+                    LyricAnim.Pose wp = LyricAnim.enter(VisionSettings.lyricsWordAnim, t);
+                    if (wp.alpha() <= 0.03f) continue;
+                    float emph = 1f + VisionSettings.lyricsWordEmphasis * 0.35f * (float) Math.max(0.0, 1.0 - since / 450.0);
+                    float ws = scale * wp.scale() * emph;
+                    double unit = 0.4 * scale;
+                    double off = cx * 0.025 * scale + wp.dx() * unit;
+                    double up = -i * 0.38 * scale + wp.dy() * unit;
+                    double wx = dx + crx * off + cux * up, wy = dy + cuy * up, wz = dz + crz * off + cuz * up;
+                    ps.pushPose();
+                    ps.scale(ws, ws, ws);
+                    Vec3 p = new Vec3(wx / ws, wy / ws, wz / ws);
+                    submit.invoke(collector, ps, p, 0, Component.literal(color + words[k]), true, FULL_BRIGHT, crs);
+                    ps.popPose();
+                }
             }
         }
     }

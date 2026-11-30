@@ -27,7 +27,7 @@ public final class VisionBrowserClient implements ClientModInitializer {
         ));
 
         VisionSettings.load();
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> RemoteBrowser.shutdown());
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { RemoteBrowser.shutdown(); SonoraRemote.stop(); });
         VisionWorldPanel.register();
         FloatingLyrics.register();
         DynamicIsland.register();
@@ -60,10 +60,14 @@ public final class VisionBrowserClient implements ClientModInitializer {
             while (openBrowser.consumeClick()) {
                 if (client.gui.screen() instanceof RemoteScreen remoteScreen) {
                     remoteScreen.onClose();
+                } else if (client.gui.screen() instanceof SonoraScreen sonoraScreen) {
+                    sonoraScreen.onClose();
                 } else if (client.gui.screen() instanceof MusicScreen musicScreen) {
                     musicScreen.onClose();
                 } else if (client.gui.screen() == null || client.gui.screen() instanceof TitleScreen) {
-                    client.gui.setScreen(VisionSettings.musicMode
+                    client.gui.setScreen(VisionSettings.musicMode && VisionSettings.musicSource == 1
+                            ? new SonoraScreen(client.gui.screen())
+                            : VisionSettings.musicMode
                             ? new MusicScreen(client.gui.screen())
                             : new RemoteScreen(client.gui.screen()));
                 }

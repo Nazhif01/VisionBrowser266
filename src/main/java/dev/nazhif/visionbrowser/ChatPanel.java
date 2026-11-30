@@ -20,16 +20,16 @@ import java.util.function.Supplier;
 
 /** Settings window shown beside the chat: categories (tabs) -> pages -> toggles, sliders and cyclers. Every option of the mod lives here. */
 final class ChatPanel {
-    private interface FGet { float get(); }
-    private interface FSet { void set(float v); }
-    private sealed interface Entry permits Header, Toggle, Slider, Cycle, Action { }
-    private record Header(String label) implements Entry { }
-    private record Toggle(String label, BooleanSupplier get, Runnable flip) implements Entry { }
-    private record Slider(String label, float min, float max, FGet get, FSet set, Function<Float, String> fmt, Runnable commit) implements Entry { }
-    private record Cycle(String label, Supplier<String> value, IntConsumer step) implements Entry { }
-    private record Action(String label, Runnable run) implements Entry { }
-    private record Page(String name, List<Entry> entries) { }
-    private record Tab(String name, List<Page> pages) { }
+    interface FGet { float get(); }
+    interface FSet { void set(float v); }
+    sealed interface Entry permits Header, Toggle, Slider, Cycle, Action { }
+    record Header(String label) implements Entry { }
+    record Toggle(String label, BooleanSupplier get, Runnable flip) implements Entry { }
+    record Slider(String label, float min, float max, FGet get, FSet set, Function<Float, String> fmt, Runnable commit) implements Entry { }
+    record Cycle(String label, Supplier<String> value, IntConsumer step) implements Entry { }
+    record Action(String label, Runnable run) implements Entry { }
+    record Page(String name, List<Entry> entries) { }
+    record Tab(String name, List<Page> pages) { }
 
     private enum Role { TAB, PAGE, HEADER, ACTION, TOGGLE, SLIDER, PREV, NEXT, UP, DOWN, RESET }
     private record Item(Role role, int index, Entry entry, int x, int y, int w, int h) {
@@ -42,13 +42,19 @@ final class ChatPanel {
     private static final String[] ANCHORS = {"Random", "Top", "Bottom", "Upper left", "Upper right", "Lower left", "Lower right"};
     private static final Runnable LYR = FloatingLyrics::modeChanged;
     private static final Runnable GLOW = Lyrics3D::refreshAppearance;
-    private static final List<Tab> TABS = buildTabs();
+    static final List<Tab> TABS = buildTabs();
 
     private static int tab = 2, scroll = 0;
     private static final int[] pageOf = new int[3];
     private static Item dragItem;
     private static boolean prevDown;
     private static long resetUntil;
+
+    static void resetAll() {
+        VisionSettings.reset();
+        FloatingLyrics.modeChanged();
+        Lyrics3D.refreshAppearance();
+    }
 
     private ChatPanel() { }
 
@@ -67,15 +73,15 @@ final class ChatPanel {
 
     // ------------------------------------------------------------------ definition of every setting
 
-    private static Entry tg(String label, BooleanSupplier get, Consumer<Boolean> set, Runnable after) {
+    static Entry tg(String label, BooleanSupplier get, Consumer<Boolean> set, Runnable after) {
         return new Toggle(label, get, () -> { set.accept(!get.getAsBoolean()); VisionSettings.save(); if (after != null) after.run(); });
     }
 
-    private static Entry sl(String label, float min, float max, FGet get, FSet set, Function<Float, String> fmt, Runnable commit) {
+    static Entry sl(String label, float min, float max, FGet get, FSet set, Function<Float, String> fmt, Runnable commit) {
         return new Slider(label, min, max, get, set, fmt, commit);
     }
 
-    private static Entry cyc(String label, String[] names, IntSupplier get, IntConsumer set, Runnable after) {
+    static Entry cyc(String label, String[] names, IntSupplier get, IntConsumer set, Runnable after) {
         return new Cycle(label, () -> names[Math.floorMod(get.getAsInt(), names.length)], d -> {
             set.accept(Math.floorMod(get.getAsInt() + d, names.length));
             VisionSettings.save();
@@ -84,7 +90,7 @@ final class ChatPanel {
     }
 
     private static String blocks(float v) { return String.format(Locale.ROOT, "%.1f blocks", v); }
-    private static String pct(float v) { return Math.round(v * 100) + "%"; }
+    static String pct(float v) { return Math.round(v * 100) + "%"; }
     private static String secs(float v) { return String.format(Locale.ROOT, "%.1f s", v); }
     private static String px(float v) { return Math.round(v) + " px"; }
     private static String whole(float v) { return String.valueOf(Math.round(v)); }

@@ -3,6 +3,7 @@
   "key.visionbrowser.open": "Buka / tutup browser",
   "key.visionbrowser.toggle_lyrics": "Tampilkan / sembunyikan lirik melayang",
   "key.visionbrowser.island": "Buka kontrol Dynamic Island",
+  "key.visionbrowser.settings": "Buka pengaturan",
   "key.visionbrowser.sync_earlier": "Lirik lebih cepat (+50 ms)",
   "key.visionbrowser.sync_later": "Lirik lebih lambat (-50 ms)"
 }

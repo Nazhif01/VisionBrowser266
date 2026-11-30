@@ -16,6 +16,7 @@ public final class VisionBrowserClient implements ClientModInitializer {
     private static KeyMapping openIsland;
     private static KeyMapping syncEarlier;
     private static KeyMapping syncLater;
+    private static KeyMapping openSettings;
 
     @Override
     public void onInitializeClient() {
@@ -33,7 +34,6 @@ public final class VisionBrowserClient implements ClientModInitializer {
         DynamicIsland.register();
         FloatWindow.register();
         NameTagLyrics3D.register();
-        ChatPanel.register();
         VisionMediaBridge.start();
         MusicPlayer.register();
         toggleLyrics = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -41,6 +41,8 @@ public final class VisionBrowserClient implements ClientModInitializer {
         openIsland = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.visionbrowser.island", InputConstants.Type.KEYBOARD, InputConstants.KEY_I, CATEGORY));
 
+        openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.visionbrowser.settings", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, CATEGORY));
         syncEarlier = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.visionbrowser.sync_earlier", InputConstants.Type.KEYBOARD, InputConstants.KEY_LBRACKET, CATEGORY));
         syncLater = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -57,6 +59,13 @@ public final class VisionBrowserClient implements ClientModInitializer {
                     client.gui.setScreen(new IslandScreen(null));
                 }
             }
+            while (openSettings.consumeClick()) {
+                if (client.gui.screen() instanceof SettingsScreen st) {
+                    st.onClose();
+                } else if (client.gui.screen() == null || client.gui.screen() instanceof TitleScreen) {
+                    client.gui.setScreen(new SettingsScreen(client.gui.screen()));
+                }
+            }
             while (openBrowser.consumeClick()) {
                 if (client.gui.screen() instanceof RemoteScreen remoteScreen) {
                     remoteScreen.onClose();
@@ -65,7 +74,7 @@ public final class VisionBrowserClient implements ClientModInitializer {
                 } else if (client.gui.screen() instanceof MusicScreen musicScreen) {
                     musicScreen.onClose();
                 } else if (client.gui.screen() == null || client.gui.screen() instanceof TitleScreen) {
-                    client.gui.setScreen(VisionSettings.musicMode && VisionSettings.musicSource == 1
+                    client.gui.setScreen(VisionSettings.musicSource == 1
                             ? new SonoraScreen(client.gui.screen())
                             : VisionSettings.musicMode
                             ? new MusicScreen(client.gui.screen())

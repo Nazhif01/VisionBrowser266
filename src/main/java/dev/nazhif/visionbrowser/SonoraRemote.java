@@ -50,6 +50,7 @@ final class SonoraRemote {
         "[void][W]::SetProcessDPIAware()",
         "function FindWin(){ foreach($p in [Diagnostics.Process]::GetProcesses()){ if($p.ProcessName -like \"*$Name*\" -and $p.MainWindowHandle -ne 0){ return $p.MainWindowHandle } } return [IntPtr]::Zero }",
         "$h=FindWin",
+        "if($h -eq [IntPtr]::Zero -and $Exe -eq ''){ $dirs=@([Environment]::GetFolderPath('Programs'),[Environment]::GetFolderPath('CommonPrograms'),[Environment]::GetFolderPath('Desktop')); foreach($d in $dirs){ if($d -and (Test-Path $d)){ $f=Get-ChildItem -Path $d -Filter 'Sonora*.lnk' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1; if($f){ $Exe=$f.FullName; break } } } }",
         "if($h -eq [IntPtr]::Zero -and $Exe -ne ''){ Start-Process -FilePath $Exe | Out-Null; for($i=0;$i -lt 60 -and $h -eq [IntPtr]::Zero;$i++){ Start-Sleep -Milliseconds 500; $h=FindWin } }",
         "if($h -eq [IntPtr]::Zero){ [Console]::Error.WriteLine('NOWINDOW'); exit 2 }",
         "$out=[Console]::OpenStandardOutput()",
@@ -106,7 +107,7 @@ final class SonoraRemote {
             ProcessBuilder pb = new ProcessBuilder("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps.toString(),
                 "-Name", "sonora", "-Exe", findExe(), "-Fps", String.valueOf(VisionSettings.sonoraFps),
                 "-Quality", String.valueOf(VisionSettings.sonoraQuality), "-MaxW", String.valueOf(VisionSettings.sonoraMaxWidth));
-            pb.redirectError(ProcessBuilder.Redirect.DISCARD);
+            pb.redirectError(dir.resolve("visionbrowser-sonora.log").toFile());
             proc = pb.start();
             stdin = proc.getOutputStream();
             running = true;
@@ -133,7 +134,12 @@ final class SonoraRemote {
             }
         } catch (Exception ignored) { }
         running = false;
-        if (status.equals("Connected") || status.startsWith("Start")) status = "Sonora window not found - open Sonora or set its path";
+        status = "Sonora window not found - open Sonora first (or set sonoraPath in config)";
+        try {
+            Path log = Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("visionbrowser-sonora.log");
+            String t = Files.exists(log) ? Files.readString(log).trim() : "";
+            if (!t.isEmpty() && !t.contains("NOWINDOW")) status = "Helper error: " + t.lines().findFirst().orElse("").substring(0, Math.min(90, t.lines().findFirst().orElse("").length()));
+        } catch (Exception ignored) { }
     }
 
     static synchronized void stop() {

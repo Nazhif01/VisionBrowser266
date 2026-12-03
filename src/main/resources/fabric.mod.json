@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "lyricscord",
+  "version": "${version}",
+  "name": "Lyricscord",
+  "description": "Shows what the Sonora music app is playing, with synced lyrics, in Minecraft.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.lyricscord.LyricscordClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

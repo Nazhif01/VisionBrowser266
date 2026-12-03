@@ -1,5 +1,5 @@
 plugins {
-    id("fabric-loom") version "1.17.11"
+    id("net.fabricmc.fabric-loom") version "1.19-SNAPSHOT"
 }
 
 base { archivesName.set(project.property("archives_base_name") as String) }
@@ -13,8 +13,6 @@ repositories {
 
 dependencies {
     minecraft("com.mojang:minecraft:${project.property("minecraft_version")}")
-    // Minecraft 26.2 is unobfuscated, so loom only needs the identity mapping.
-    mappings("net.fabricmc:intermediary:0.0.0:v2")
 
     // Plain `implementation` (not modImplementation): jars are already in official names.
     implementation("net.fabricmc:fabric-loader:${project.property("loader_version")}")

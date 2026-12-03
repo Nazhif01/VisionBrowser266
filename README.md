@@ -1,8 +1,8 @@
-# Lyricscord (Minecraft 26.2, Fabric)
+# Lyricscord (Minecraft 26.3, Fabric)
 
 Shows what the **Sonora** desktop app (https://github.com/sonorahq/sonora) is playing, plus live synced lyrics, at the top of your screen. No login, no API key.
 
-Needs: Minecraft 26.2, Fabric Loader 0.19.3+, Fabric API 0.154.2+26.2, Java 25, and Sonora running.
+Needs: Minecraft 26.3, Fabric Loader 0.20.1+, Fabric API 0.162.0+26.3, Java 25, and Sonora running.
 
 ## How it works
 The mod talks to Sonora's local control socket (the same one `sonora watch` / `sonora lyrics` use):
